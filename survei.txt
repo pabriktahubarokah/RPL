@@ -1,0 +1,68 @@
+<?php
+session_start();
+include('../../config/koneksi.php');
+
+$id_user = $_SESSION['id_user'];
+
+if (isset($_POST['simpan'])) {
+
+    $id_barang = $_POST['id_barang'];
+    $kondisi   = $_POST['kondisi_barang'];
+    $ket       = $_POST['keterangan'];
+
+    mysqli_query($conn, "
+        INSERT INTO survei_aset (
+            id_barang,
+            id_user,
+            tanggal_survei,
+            kondisi_barang,
+            keterangan
+        ) VALUES (
+            '$id_barang',
+            '$id_user',
+            CURDATE(),
+            '$kondisi',
+            '$ket'
+        )
+    ");
+
+    header("Location: hasil_survei.php");
+    exit;
+}
+?>
+
+<h2>📝 Survei Aset Baru</h2>
+
+<form method="POST">
+    Barang:<br>
+    <select name="id_barang" required>
+        <option value="">-- Pilih Barang --</option>
+        <?php
+        $barang = mysqli_query($conn, "SELECT id_barang, nama_barang FROM barang");
+        while ($b = mysqli_fetch_assoc($barang)):
+        ?>
+        <option value="<?= $b['id_barang'] ?>">
+            <?= $b['nama_barang'] ?>
+        </option>
+        <?php endwhile; ?>
+    </select>
+    <br><br>
+
+    Kondisi Barang:<br>
+    <select name="kondisi_barang" required>
+        <option value="">-- Pilih Kondisi --</option>
+        <option value="Baik">Baik</option>
+        <option value="Rusak Ringan">Rusak Ringan</option>
+        <option value="Rusak Berat">Rusak Berat</option>
+    </select>
+    <br><br>
+
+    Keterangan:<br>
+    <textarea name="keterangan" required></textarea>
+    <br><br>
+
+    <button type="submit" name="simpan">💾 Simpan Survei</button>
+</form>
+
+<br>
+<a href="hasil_survei.php">⬅ Kembali</a>
